@@ -125,6 +125,8 @@ void HAL_I2S_MspInit(I2S_HandleTypeDef* hi2s)
     GPIO_InitStruct.Alternate = GPIO_AF5_SPI1;
     HAL_GPIO_Init(GPIOC, &GPIO_InitStruct);
 
+
+    /* USER CODE BEGIN SPI1_MspInit 1 */
     /* I2S1 DMA Init */
     /* GPDMA1_REQUEST_SPI5_RX Init */
     handle_GPDMA1_Channel7.Instance = GPDMA1_Channel7;
@@ -159,7 +161,6 @@ void HAL_I2S_MspInit(I2S_HandleTypeDef* hi2s)
     /* I2S1 interrupt Init */
     HAL_NVIC_SetPriority(SPI1_IRQn, 0, 0);
     HAL_NVIC_EnableIRQ(SPI1_IRQn);
-    /* USER CODE BEGIN SPI1_MspInit 1 */
 
     /* USER CODE END SPI1_MspInit 1 */
   }
