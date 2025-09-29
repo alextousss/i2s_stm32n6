@@ -159,9 +159,10 @@ int main(void)
   /* While the SPI in TransmitReceive process, user can transmit data through
      "aTxBuffer" buffer & receive data through "aRxBuffer" */
 
-  if(HAL_I2S_Receive_DMA(&hi2s1, (uint8_t *)aRxBuffer, BUFFERSIZE) != HAL_OK) {
+  if(HAL_I2S_Receive_DMA(&hi2s1, (uint16_t *)aRxBuffer, BUFFERSIZE) != HAL_OK) {
     Error_Handler();
   }
+
 /*
   if(HAL_SPI_TransmitReceive_DMA(&hspi5, (uint8_t*)aTxBuffer, (uint8_t *)aRxBuffer, BUFFERSIZE) != HAL_OK) {
     Error_Handler();
@@ -353,7 +354,7 @@ static void MX_I2S1_Init(void)
 
   /* USER CODE END I2S1_Init 1 */
   hi2s1.Instance = SPI1;
-  hi2s1.Init.Mode = I2S_MODE_MASTER_TX;
+  hi2s1.Init.Mode = I2S_MODE_MASTER_RX;
   hi2s1.Init.Standard = I2S_STANDARD_PHILIPS;
   hi2s1.Init.DataFormat = I2S_DATAFORMAT_16B;
   hi2s1.Init.MCLKOutput = I2S_MCLKOUTPUT_DISABLE;
@@ -660,7 +661,7 @@ void HAL_SPI_TxRxCpltCallback(SPI_HandleTypeDef *hspi)
 
 }
 
-void HAL_I2S_TxRxCpltCallback(I2S_HandleTypeDef *hspi)
+void HAL_I2S_RxCpltCallback(I2S_HandleTypeDef *hspi)
 {
   /* Turn LED1 on: Transfer in transmission process is complete */
   BSP_LED_On(LED1);
