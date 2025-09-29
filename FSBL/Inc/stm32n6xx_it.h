@@ -56,8 +56,14 @@ void SVC_Handler(void);
 void DebugMon_Handler(void);
 void PendSV_Handler(void);
 void SysTick_Handler(void);
+void GPDMA1_Channel7_IRQHandler(void);
+void GPDMA1_Channel8_IRQHandler(void);
+void GPDMA1_Channel9_IRQHandler(void);
 void GPDMA1_Channel10_IRQHandler(void);
 void GPDMA1_Channel11_IRQHandler(void);
+void SPI1_IRQHandler(void);
+void SPI2_IRQHandler(void);
+void SPI3_IRQHandler(void);
 void SPI5_IRQHandler(void);
 /* USER CODE BEGIN EFP */
 
