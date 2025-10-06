@@ -70,7 +70,8 @@ typedef funcptr funcptr_NS;
 void Error_Handler(void);
 
 /* USER CODE BEGIN EFP */
-#define BUFFERSIZE                       (COUNTOF(aTxBuffer) - 1)
+// 1/30s at 150kHz sample rate = 5000 samples (10000 bytes for 16-bit samples)
+#define BUFFERSIZE                       5000
 /* USER CODE END EFP */
 
 /* Private defines -----------------------------------------------------------*/

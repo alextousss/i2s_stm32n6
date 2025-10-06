@@ -7,6 +7,6 @@
 ../../../../../../../../Drivers/STM32N6xx_HAL_Driver/Inc/stm32n6xx_ll_bus.h:3319:22:LL_APB4_GRP1_DisableClock	16	static
 /Users/alextoussaint/STM32Cube/Repository/STM32Cube_FW_N6_V1.2.0/Projects/NUCLEO-N657X0-Q/Examples/SPI/SPI_FullDuplex_ComDMA_Master/FSBL/Src/stm32n6xx_hal_msp.c:68:6:HAL_MspInit	8	static
 /Users/alextoussaint/STM32Cube/Repository/STM32Cube_FW_N6_V1.2.0/Projects/NUCLEO-N657X0-Q/Examples/SPI/SPI_FullDuplex_ComDMA_Master/FSBL/Src/stm32n6xx_hal_msp.c:92:6:HAL_I2S_MspInit	448	static
-/Users/alextoussaint/STM32Cube/Repository/STM32Cube_FW_N6_V1.2.0/Projects/NUCLEO-N657X0-Q/Examples/SPI/SPI_FullDuplex_ComDMA_Master/FSBL/Src/stm32n6xx_hal_msp.c:318:6:HAL_I2S_MspDeInit	16	static
-/Users/alextoussaint/STM32Cube/Repository/STM32Cube_FW_N6_V1.2.0/Projects/NUCLEO-N657X0-Q/Examples/SPI/SPI_FullDuplex_ComDMA_Master/FSBL/Src/stm32n6xx_hal_msp.c:419:6:HAL_SPI_MspInit	448	static
-/Users/alextoussaint/STM32Cube/Repository/STM32Cube_FW_N6_V1.2.0/Projects/NUCLEO-N657X0-Q/Examples/SPI/SPI_FullDuplex_ComDMA_Master/FSBL/Src/stm32n6xx_hal_msp.c:510:6:HAL_SPI_MspDeInit	16	static
+/Users/alextoussaint/STM32Cube/Repository/STM32Cube_FW_N6_V1.2.0/Projects/NUCLEO-N657X0-Q/Examples/SPI/SPI_FullDuplex_ComDMA_Master/FSBL/Src/stm32n6xx_hal_msp.c:433:6:HAL_I2S_MspDeInit	16	static
+/Users/alextoussaint/STM32Cube/Repository/STM32Cube_FW_N6_V1.2.0/Projects/NUCLEO-N657X0-Q/Examples/SPI/SPI_FullDuplex_ComDMA_Master/FSBL/Src/stm32n6xx_hal_msp.c:534:6:HAL_SPI_MspInit	448	static
+/Users/alextoussaint/STM32Cube/Repository/STM32Cube_FW_N6_V1.2.0/Projects/NUCLEO-N657X0-Q/Examples/SPI/SPI_FullDuplex_ComDMA_Master/FSBL/Src/stm32n6xx_hal_msp.c:625:6:HAL_SPI_MspDeInit	16	static

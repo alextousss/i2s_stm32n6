@@ -1,0 +1,391 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ScratchFile FileVersion="3.1">
+  <FileVersion>3.1</FileVersion>
+  <Workspace>
+    <WorkspaceType>Multi-project</WorkspaceType>
+    <WorkspacePath>/Users/alextoussaint/STM32Cube/Repository/STM32Cube_FW_N6_V1.2.0/Projects/NUCLEO-N657X0-Q/Examples/SPI/SPI_FullDuplex_ComDMA_Master/</WorkspacePath>
+    <underRoot>false</underRoot>
+    <TrustZone>1</TrustZone>
+    <Structure>FullSecure</Structure>
+    <HAL_Driver>/Users/alextoussaint/STM32Cube/Repository//STM32Cube_FW_N6_V1.2.0</HAL_Driver>
+    <CMSIS>Drivers/CMSIS</CMSIS>
+    <Toolchain>STM32CubeIDE</Toolchain>
+    <IocFile>SPI_FullDuplex_ComDMA_Master.ioc</IocFile>
+    <Project>
+      <ProjectName>SPI_FullDuplex_ComDMA_Master_FSBL</ProjectName>
+      <Excluded>false</Excluded>
+      <ProjectNature>C</ProjectNature>
+      <Secure>1</Secure>
+      <filestoremove>
+        <file>
+          <name>FSBL\Src\main.c</name>
+        </file>
+        <file>
+          <name>FSBL\Src\stm32n6xx_it.c</name>
+        </file>
+        <file>
+          <name>FSBL\Src\stm32n6xx_hal_msp.c</name>
+        </file>
+        <file>
+          <name>..\..\..\..\..\Drivers\STM32N6xx_HAL_Driver\Src\stm32n6xx_hal_cortex.c</name>
+        </file>
+        <file>
+          <name>..\..\..\..\..\Drivers\STM32N6xx_HAL_Driver\Src\stm32n6xx_hal_dma.c</name>
+        </file>
+        <file>
+          <name>..\..\..\..\..\Drivers\STM32N6xx_HAL_Driver\Src\stm32n6xx_hal_dma_ex.c</name>
+        </file>
+        <file>
+          <name>..\..\..\..\..\Drivers\STM32N6xx_HAL_Driver\Src\stm32n6xx_hal_rcc.c</name>
+        </file>
+        <file>
+          <name>..\..\..\..\..\Drivers\STM32N6xx_HAL_Driver\Src\stm32n6xx_hal_rcc_ex.c</name>
+        </file>
+        <file>
+          <name>..\..\..\..\..\Drivers\STM32N6xx_HAL_Driver\Src\stm32n6xx_hal_gpio.c</name>
+        </file>
+        <file>
+          <name>..\..\..\..\..\Drivers\STM32N6xx_HAL_Driver\Src\stm32n6xx_hal_pwr.c</name>
+        </file>
+        <file>
+          <name>..\..\..\..\..\Drivers\STM32N6xx_HAL_Driver\Src\stm32n6xx_hal_pwr_ex.c</name>
+        </file>
+        <file>
+          <name>..\..\..\..\..\Drivers\STM32N6xx_HAL_Driver\Src\stm32n6xx_hal.c</name>
+        </file>
+        <file>
+          <name>..\..\..\..\..\Drivers\STM32N6xx_HAL_Driver\Src\stm32n6xx_hal_exti.c</name>
+        </file>
+        <file>
+          <name>..\..\..\..\..\Drivers\STM32N6xx_HAL_Driver\Src\stm32n6xx_hal_spi.c</name>
+        </file>
+        <file>
+          <name>..\..\..\..\..\Drivers\STM32N6xx_HAL_Driver\Src\stm32n6xx_hal_spi_ex.c</name>
+        </file>
+        <file>
+          <name>..\..\..\..\..\Drivers\CMSIS\Device\ST\STM32N6xx\Source\Templates\system_stm32n6xx.c</name>
+        </file>
+        <file>
+          <name>stm32n6xx_it.h</name>
+        </file>
+        <file>
+          <name>stm32n6xx_hal_conf.h</name>
+        </file>
+        <file>
+          <name>main.h</name>
+        </file>
+      </filestoremove>
+      <configs>
+        <config>
+          <name>SPI_FullDuplex_ComDMA_Master_FSBL</name>
+          <mainSourceRepo>FSBL</mainSourceRepo>
+          <sourceStructure>Basic</sourceStructure>
+          <Context>FSBL</Context>
+          <device>STM32N657X0HxQ</device>
+          <cpucore>ARM Cortex-M55</cpucore>
+          <fpu>DP</fpu>
+          <bootmode />
+          <ExePath />
+          <OutputFilesFormat>.bin</OutputFilesFormat>
+          <memories>
+            <memory access="xrw" name="RAM" size="524288" start="0x34080000" />
+            <memory access="rx" name="FLASH" size="523264" start="0x34000400" />
+          </memories>
+          <startup>/Users/alextoussaint/STM32Cube/Repository/STM32Cube_FW_N6_V1.2.0/Drivers/CMSIS/Device\ST\STM32N6xx\Source\Templates\gcc\startup_stm32n657xx_fsbl.s</startup>
+          <LinkSettings>
+            <LinkAdditionalLibs />
+          </LinkSettings>
+          <heapSize>0x200</heapSize>
+          <stackSize>0x800</stackSize>
+          <cpuclock>75</cpuclock>
+          <board>custom</board>
+          <optimization />
+          <Aincludes />
+          <Adefines />
+          <Cdefines>
+            <define>USE_HAL_DRIVER</define>
+            <define>STM32N657xx</define>
+          </Cdefines>
+          <Ldefines />
+          <Cincludes>
+            <include>FSBL/Inc</include>
+            <include>..\..\..\..\..\..\Drivers\BSP\STM32N6xx_Nucleo</include>
+            <include>../../../../../Drivers/STM32N6xx_HAL_Driver/Inc</include>
+            <include>../../../../../Drivers/CMSIS/Device/ST/STM32N6xx/Include</include>
+            <include>../../../../../Drivers/STM32N6xx_HAL_Driver/Inc/Legacy</include>
+            <include>../../../../../Drivers/CMSIS/Include</include>
+          </Cincludes>
+          <definestoremove>
+            <Adefines />
+            <Cdefines />
+            <Ldefines />
+          </definestoremove>
+          <inctoremove>
+            <Aincludes>
+              <include />
+            </Aincludes>
+            <Cincludes>
+              <include>..\..\..\..\..\Drivers\BSP\STM32N6xx_Nucleo</include>
+            </Cincludes>
+          </inctoremove>
+        </config>
+      </configs>
+      <copyAsReference>true</copyAsReference>
+      <Groups>
+        <group>
+          <name>Drivers</name>
+          <group>
+            <name>CMSIS</name>
+            <file>
+              <name>FSBL/Src/system_stm32n6xx_fsbl.c</name>
+            </file>
+          </group>
+        </group>
+        <group>
+          <name>Doc</name>
+          <file>
+            <name>README.md</name>
+          </file>
+        </group>
+        <group>
+          <name>Drivers</name>
+          <group>
+            <name>BSP</name>
+            <group>
+              <name>STM32N6xx_Nucleo</name>
+              <file>
+                <name>../../../../../Drivers/BSP/STM32N6xx_Nucleo/stm32n6xx_nucleo.c</name>
+              </file>
+            </group>
+          </group>
+        </group>
+        <group>
+          <name>Application</name>
+          <group>
+            <name>User</name>
+            <group>
+              <name>FSBL</name>
+              <file>
+                <name>FSBL/Src/main.c</name>
+              </file>
+              <file>
+                <name>FSBL/Src/stm32n6xx_it.c</name>
+              </file>
+              <file>
+                <name>FSBL/Src/stm32n6xx_hal_msp.c</name>
+              </file>
+            </group>
+          </group>
+        </group>
+      </Groups>
+    </Project>
+    <Project>
+      <ProjectName>SPI_FullDuplex_ComDMA_Master_Appli</ProjectName>
+      <Excluded>true</Excluded>
+      <ProjectNature>C</ProjectNature>
+      <Secure>1</Secure>
+      <filestoremove>
+        <file>
+          <name>stm32n6xx_it.h</name>
+        </file>
+        <file>
+          <name>stm32n6xx_hal_conf.h</name>
+        </file>
+        <file>
+          <name>main.h</name>
+        </file>
+      </filestoremove>
+      <configs>
+        <config>
+          <name>SPI_FullDuplex_ComDMA_Master_Appli</name>
+          <mainSourceRepo>Appli</mainSourceRepo>
+          <sourceStructure>Basic</sourceStructure>
+          <Context>Appli</Context>
+          <device>STM32N657X0HxQ</device>
+          <cpucore>ARM Cortex-M55</cpucore>
+          <fpu>DP</fpu>
+          <bootmode />
+          <ExePath>Secure_nsclib</ExePath>
+          <OutputFilesFormat>.bin</OutputFilesFormat>
+          <memories>
+            <memory access="xrw" name="RAM" size="524288" start="0x34080000" />
+            <memory access="rx" name="FLASH" size="523264" start="0x34000400" />
+          </memories>
+          <startup>/Users/alextoussaint/STM32Cube/Repository/STM32Cube_FW_N6_V1.2.0/Drivers/CMSIS/Device\ST\STM32N6xx\Source\Templates\gcc\startup_stm32n657xx.s</startup>
+          <LinkSettings>
+            <LinkAdditionalLibs />
+          </LinkSettings>
+          <heapSize>0x200</heapSize>
+          <stackSize>0x800</stackSize>
+          <cpuclock>75</cpuclock>
+          <board>custom</board>
+          <optimization />
+          <Aincludes />
+          <Adefines />
+          <Cdefines>
+            <define>USE_HAL_DRIVER</define>
+            <define>STM32N657xx</define>
+          </Cdefines>
+          <Ldefines />
+          <Cincludes>
+            <include>..\..\..\..\..\..\Drivers\BSP\STM32N6xx_Nucleo</include>
+            <include>../../../../../Drivers/CMSIS/Device/ST/STM32N6xx/Include</include>
+            <include>../../../../../Drivers/CMSIS/Include</include>
+          </Cincludes>
+          <definestoremove>
+            <Adefines />
+            <Cdefines />
+            <Ldefines />
+          </definestoremove>
+          <inctoremove>
+            <Aincludes>
+              <include />
+            </Aincludes>
+            <Cincludes>
+              <include>..\..\..\..\..\Drivers\STM32N6xx_HAL_Driver\Inc</include>
+              <include>..\..\..\..\..\Drivers\STM32N6xx_HAL_Driver\Inc\Legacy</include>
+              <include>FSBL\Inc</include>
+              <include>..\..\..\..\..\Drivers\BSP\STM32N6xx_Nucleo</include>
+            </Cincludes>
+          </inctoremove>
+        </config>
+      </configs>
+      <copyAsReference>true</copyAsReference>
+      <Groups>
+        <group>
+          <name>Drivers</name>
+          <group>
+            <name>CMSIS</name>
+            <file>
+              <name>Appli/Src/</name>
+            </file>
+          </group>
+        </group>
+        <group>
+          <name>Doc</name>
+          <file>
+            <name>README.md</name>
+          </file>
+        </group>
+        <group>
+          <name>Drivers</name>
+          <group>
+            <name>BSP</name>
+            <group>
+              <name>STM32N6xx_Nucleo</name>
+              <file>
+                <name>../../../../../Drivers/BSP/STM32N6xx_Nucleo/stm32n6xx_nucleo.c</name>
+              </file>
+            </group>
+          </group>
+        </group>
+      </Groups>
+    </Project>
+    <Project>
+      <ProjectName>SPI_FullDuplex_ComDMA_Master_ExtMemLoader</ProjectName>
+      <Excluded>true</Excluded>
+      <ProjectNature>C</ProjectNature>
+      <Secure>1</Secure>
+      <filestoremove>
+        <file>
+          <name>..\..\..\..\..\Drivers\CMSIS\Device\ST\STM32N6xx\Source\Templates\system_stm32n6xx.c</name>
+        </file>
+        <file>
+          <name>stm32n6xx_it.h</name>
+        </file>
+        <file>
+          <name>stm32n6xx_hal_conf.h</name>
+        </file>
+        <file>
+          <name>main.h</name>
+        </file>
+      </filestoremove>
+      <configs>
+        <config>
+          <name>SPI_FullDuplex_ComDMA_Master_ExtMemLoader</name>
+          <mainSourceRepo>ExtMemLoader</mainSourceRepo>
+          <sourceStructure>Basic</sourceStructure>
+          <Context>ExtMemLoader</Context>
+          <device>STM32N657X0HxQ</device>
+          <cpucore>ARM Cortex-M55</cpucore>
+          <fpu>DP</fpu>
+          <bootmode />
+          <ExePath />
+          <OutputFilesFormat>.bin</OutputFilesFormat>
+          <memories>
+            <memory access="xrw" name="RAM" size="524288" start="0x34080000" />
+            <memory access="rx" name="FLASH" size="523264" start="0x34000400" />
+          </memories>
+          <startup>/Users/alextoussaint/STM32Cube/Repository/STM32Cube_FW_N6_V1.2.0/Drivers/CMSIS/Device\ST\STM32N6xx\Source\Templates\gcc\startup_stm32n657xx.s</startup>
+          <LinkSettings>
+            <LinkAdditionalLibs />
+          </LinkSettings>
+          <heapSize>0x200</heapSize>
+          <stackSize>0x800</stackSize>
+          <cpuclock>75</cpuclock>
+          <board>custom</board>
+          <optimization />
+          <Aincludes />
+          <Adefines />
+          <Cdefines>
+            <define>STM32N657xx</define>
+            <define>USE_HAL_DRIVER</define>
+          </Cdefines>
+          <Ldefines />
+          <Cincludes>
+            <include>..\..\..\..\..\..\Drivers\BSP\STM32N6xx_Nucleo</include>
+            <include>../../../../../Drivers/CMSIS/Device/ST/STM32N6xx/Include</include>
+            <include>../../../../../Drivers/CMSIS/Include</include>
+          </Cincludes>
+          <definestoremove>
+            <Adefines />
+            <Cdefines />
+            <Ldefines />
+          </definestoremove>
+          <inctoremove>
+            <Aincludes>
+              <include />
+            </Aincludes>
+            <Cincludes>
+              <include>..\..\..\..\..\Drivers\STM32N6xx_HAL_Driver\Inc</include>
+              <include>..\..\..\..\..\Drivers\STM32N6xx_HAL_Driver\Inc\Legacy</include>
+              <include>FSBL\Inc</include>
+              <include>..\..\..\..\..\Drivers\BSP\STM32N6xx_Nucleo</include>
+            </Cincludes>
+          </inctoremove>
+        </config>
+      </configs>
+      <copyAsReference>true</copyAsReference>
+      <Groups>
+        <group>
+          <name>Drivers</name>
+          <group>
+            <name>CMSIS</name>
+            <file>
+              <name>ExtMemLoader/Src/system_stm32n6xx_fsbl.c</name>
+            </file>
+          </group>
+        </group>
+        <group>
+          <name>Doc</name>
+          <file>
+            <name>README.md</name>
+          </file>
+        </group>
+        <group>
+          <name>Drivers</name>
+          <group>
+            <name>BSP</name>
+            <group>
+              <name>STM32N6xx_Nucleo</name>
+              <file>
+                <name>../../../../../Drivers/BSP/STM32N6xx_Nucleo/stm32n6xx_nucleo.c</name>
+              </file>
+            </group>
+          </group>
+        </group>
+      </Groups>
+    </Project>
+  </Workspace>
+</ScratchFile>
+

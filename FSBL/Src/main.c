@@ -35,14 +35,17 @@ enum {
 
 /* Private define ------------------------------------------------------------*/
 /* USER CODE BEGIN PD */
-uint8_t aTxBuffer[] = "****SPI - Two Boards communication based on DMA **** SPI Message ******** SPI Message ******** SPI Message ****";
 
 /* Buffer used for reception */
 #define BUFFER_ALIGNED_SIZE (((BUFFERSIZE+31)/32)*32)
-ALIGN_32BYTES(uint8_t aRxBuffer[BUFFER_ALIGNED_SIZE]) __NON_CACHEABLE;
+ALIGN_32BYTES(uint8_t aRxBuffer1[BUFFER_ALIGNED_SIZE]) __NON_CACHEABLE;
+ALIGN_32BYTES(uint8_t aRxBuffer2[BUFFER_ALIGNED_SIZE]) __NON_CACHEABLE;
+ALIGN_32BYTES(uint8_t aRxBuffer3[BUFFER_ALIGNED_SIZE]) __NON_CACHEABLE;
+ALIGN_32BYTES(uint8_t aRxBuffer4[BUFFER_ALIGNED_SIZE]) __NON_CACHEABLE;
 
 /* transfer state */
-__IO uint32_t wTransferState = TRANSFER_WAIT;
+__IO uint32_t transfer_state[4] = {TRANSFER_WAIT, TRANSFER_WAIT, TRANSFER_WAIT, TRANSFER_WAIT};
+
 /* USER CODE END PD */
 
 /* Private macro -------------------------------------------------------------*/
@@ -64,6 +67,7 @@ SPI_HandleTypeDef hspi5;
 DMA_HandleTypeDef handle_GPDMA1_Channel11;
 
 /* USER CODE BEGIN PV */
+
 
 /* USER CODE END PV */
 
@@ -154,14 +158,36 @@ int main(void)
     HAL_Delay(100);
   }
   BSP_LED_Off(LED1);
+  BSP_LED_Off(LED2);
+  BSP_LED_Off(LED3);
 
     /*##-2- Start the Full Duplex Communication process ########################*/
   /* While the SPI in TransmitReceive process, user can transmit data through
      "aTxBuffer" buffer & receive data through "aRxBuffer" */
 
-  if(HAL_I2S_Receive_DMA(&hi2s1, (uint16_t *)aRxBuffer, BUFFERSIZE) != HAL_OK) {
+  // Clear any pending flags
+  __HAL_I2S_CLEAR_OVRFLAG(&hi2s1);
+  __HAL_I2S_CLEAR_OVRFLAG(&hi2s2);
+  __HAL_I2S_CLEAR_OVRFLAG(&hi2s3);
+
+  // Start all slaves first, then master last
+  if(HAL_I2S_Receive_DMA(&hi2s2, (uint16_t *)aRxBuffer2, BUFFERSIZE) != HAL_OK) {
     Error_Handler();
   }
+  HAL_Delay(10);  // Give slave time to be ready
+
+  if(HAL_I2S_Receive_DMA(&hi2s3, (uint16_t *)aRxBuffer3, BUFFERSIZE) != HAL_OK) {
+    Error_Handler();
+  }
+  HAL_Delay(10);  // Give slave time to be ready
+
+  // Start master last - this will begin generating clock
+  if(HAL_I2S_Receive_DMA(&hi2s1, (uint16_t *)aRxBuffer1, BUFFERSIZE) != HAL_OK) {
+    Error_Handler();
+  }
+ // if(HAL_I2S_Receive_DMA(&hi2s6, (uint16_t *)aRxBuffer4, BUFFERSIZE) != HAL_OK) {
+  //  Error_Handler();
+  //}
 
 /*
   if(HAL_SPI_TransmitReceive_DMA(&hspi5, (uint8_t*)aTxBuffer, (uint8_t *)aRxBuffer, BUFFERSIZE) != HAL_OK) {
@@ -175,33 +201,69 @@ int main(void)
       For simplicity reasons, this example is just waiting till the end of the
       transfer, but application may perform other tasks while transfer operation
       is ongoing. */
-  while (wTransferState == TRANSFER_WAIT)
-  {
-  }
+//  while (transfer_state == TRANSFER_WAIT)
+ // {
+  //}
 
-  switch(wTransferState)
-  {
-    case TRANSFER_COMPLETE :
+  //switch(transfer_state)
+  //{
+    //case TRANSFER_COMPLETE :
       /*##-4- Compare the sent and received buffers ##############################*/
-      if(Buffercmp((uint8_t*)aTxBuffer, (uint8_t*)aRxBuffer, BUFFERSIZE))
-      {
+//      if(Buffercmp((uint8_t*)aTxBuffer, (uint8_t*)aRxBuffer, BUFFERSIZE))
+ //     {
         /* Processing Error */
-        Error_Handler();
-      }
-    break;
-    default :
-      Error_Handler();
-    break;
-  }
+//        Error_Handler();
+ //     }
+    //break;
+    //default :
+      //Error_Handler();
+    //break;
+  //}
   /* USER CODE END 2 */
 
   /* Infinite loop */
   /* USER CODE BEGIN WHILE */
-  while (1)
-  {
+  while (1) {
     /* USER CODE END WHILE */
 
     /* USER CODE BEGIN 3 */
+    // Check if all transfers are complete
+    if (transfer_state[0] == TRANSFER_COMPLETE &&
+        transfer_state[1] == TRANSFER_COMPLETE &&
+        transfer_state[2] == TRANSFER_COMPLETE) {
+
+      // Reset transfer states
+      transfer_state[0] = TRANSFER_WAIT;
+      transfer_state[1] = TRANSFER_WAIT;
+      transfer_state[2] = TRANSFER_WAIT;
+
+      // Turn off LEDs to indicate new transfer starting
+      BSP_LED_Off(LED1);
+      BSP_LED_Off(LED2);
+      BSP_LED_Off(LED3);
+
+      // Small delay before restarting
+      HAL_Delay(1);
+
+      // Clear any overrun flags before restarting
+      __HAL_I2S_CLEAR_OVRFLAG(&hi2s1);
+      __HAL_I2S_CLEAR_OVRFLAG(&hi2s2);
+      __HAL_I2S_CLEAR_OVRFLAG(&hi2s3);
+
+      // Restart DMA transfers - slaves first, then master
+      if(HAL_I2S_Receive_DMA(&hi2s2, (uint16_t *)aRxBuffer2, BUFFERSIZE) != HAL_OK) {
+        Error_Handler();
+      }
+
+      if(HAL_I2S_Receive_DMA(&hi2s3, (uint16_t *)aRxBuffer3, BUFFERSIZE) != HAL_OK) {
+        Error_Handler();
+      }
+
+      // Start master last
+      if(HAL_I2S_Receive_DMA(&hi2s1, (uint16_t *)aRxBuffer1, BUFFERSIZE) != HAL_OK) {
+        Error_Handler();
+      }
+    }
   }
   /* USER CODE END 3 */
 }
@@ -358,7 +420,7 @@ static void MX_I2S1_Init(void)
   hi2s1.Init.Standard = I2S_STANDARD_PHILIPS;
   hi2s1.Init.DataFormat = I2S_DATAFORMAT_16B;
   hi2s1.Init.MCLKOutput = I2S_MCLKOUTPUT_DISABLE;
-  hi2s1.Init.AudioFreq = I2S_AUDIOFREQ_192K;
+  hi2s1.Init.AudioFreq = 150000;
   hi2s1.Init.CPOL = I2S_CPOL_LOW;
   hi2s1.Init.FirstBit = I2S_FIRSTBIT_MSB;
   hi2s1.Init.WSInversion = I2S_WS_INVERSION_DISABLE;
@@ -390,11 +452,11 @@ static void MX_I2S2_Init(void)
 
   /* USER CODE END I2S2_Init 1 */
   hi2s2.Instance = SPI2;
-  hi2s2.Init.Mode = I2S_MODE_MASTER_RX;
+  hi2s2.Init.Mode = I2S_MODE_SLAVE_RX;
   hi2s2.Init.Standard = I2S_STANDARD_PHILIPS;
   hi2s2.Init.DataFormat = I2S_DATAFORMAT_16B;
   hi2s2.Init.MCLKOutput = I2S_MCLKOUTPUT_DISABLE;
-  hi2s2.Init.AudioFreq = I2S_AUDIOFREQ_192K;
+  hi2s2.Init.AudioFreq = 150000;
   hi2s2.Init.CPOL = I2S_CPOL_LOW;
   hi2s2.Init.FirstBit = I2S_FIRSTBIT_MSB;
   hi2s2.Init.WSInversion = I2S_WS_INVERSION_DISABLE;
@@ -426,11 +488,11 @@ static void MX_I2S3_Init(void)
 
   /* USER CODE END I2S3_Init 1 */
   hi2s3.Instance = SPI3;
-  hi2s3.Init.Mode = I2S_MODE_MASTER_RX;
+  hi2s3.Init.Mode = I2S_MODE_SLAVE_RX;
   hi2s3.Init.Standard = I2S_STANDARD_PHILIPS;
   hi2s3.Init.DataFormat = I2S_DATAFORMAT_16B;
   hi2s3.Init.MCLKOutput = I2S_MCLKOUTPUT_DISABLE;
-  hi2s3.Init.AudioFreq = I2S_AUDIOFREQ_192K;
+  hi2s3.Init.AudioFreq = 150000;
   hi2s3.Init.CPOL = I2S_CPOL_LOW;
   hi2s3.Init.FirstBit = I2S_FIRSTBIT_MSB;
   hi2s3.Init.WSInversion = I2S_WS_INVERSION_DISABLE;
@@ -462,11 +524,11 @@ static void MX_I2S6_Init(void)
 
   /* USER CODE END I2S6_Init 1 */
   hi2s6.Instance = SPI6;
-  hi2s6.Init.Mode = I2S_MODE_MASTER_RX;
+  hi2s6.Init.Mode = I2S_MODE_SLAVE_RX;
   hi2s6.Init.Standard = I2S_STANDARD_PHILIPS;
   hi2s6.Init.DataFormat = I2S_DATAFORMAT_16B;
   hi2s6.Init.MCLKOutput = I2S_MCLKOUTPUT_DISABLE;
-  hi2s6.Init.AudioFreq = I2S_AUDIOFREQ_192K;
+  hi2s6.Init.AudioFreq = 150000;
   hi2s6.Init.CPOL = I2S_CPOL_LOW;
   hi2s6.Init.FirstBit = I2S_FIRSTBIT_MSB;
   hi2s6.Init.WSInversion = I2S_WS_INVERSION_DISABLE;
@@ -507,10 +569,10 @@ static void MX_I2S6_Init(void)
   }
 
   /* set up GPIO configuration */
+  HAL_GPIO_ConfigPinAttributes(GPIOB,GPIO_PIN_8,GPIO_PIN_SEC|GPIO_PIN_NPRIV);
   HAL_GPIO_ConfigPinAttributes(GPIOB,GPIO_PIN_15,GPIO_PIN_SEC|GPIO_PIN_NPRIV);
   HAL_GPIO_ConfigPinAttributes(GPIOC,GPIO_PIN_0,GPIO_PIN_SEC|GPIO_PIN_NPRIV);
   HAL_GPIO_ConfigPinAttributes(GPIOC,GPIO_PIN_1,GPIO_PIN_SEC|GPIO_PIN_NPRIV);
-  HAL_GPIO_ConfigPinAttributes(GPIOC,GPIO_PIN_3,GPIO_PIN_SEC|GPIO_PIN_NPRIV);
   HAL_GPIO_ConfigPinAttributes(GPIOC,GPIO_PIN_4,GPIO_PIN_SEC|GPIO_PIN_NPRIV);
   HAL_GPIO_ConfigPinAttributes(GPIOC,GPIO_PIN_5,GPIO_PIN_SEC|GPIO_PIN_NPRIV);
   HAL_GPIO_ConfigPinAttributes(GPIOC,GPIO_PIN_10,GPIO_PIN_SEC|GPIO_PIN_NPRIV);
@@ -657,17 +719,47 @@ void HAL_SPI_TxRxCpltCallback(SPI_HandleTypeDef *hspi)
 //  BSP_LED_On(LED1);
   /* Turn LED3 on: Transfer in reception process is complete */
  // BSP_LED_On(LED3);
- // wTransferState = TRANSFER_COMPLETE;
+ // transfer_state = TRANSFER_COMPLETE;
 
 }
 
 void HAL_I2S_RxCpltCallback(I2S_HandleTypeDef *hspi)
 {
   /* Turn LED1 on: Transfer in transmission process is complete */
-  BSP_LED_On(LED1);
   /* Turn LED3 on: Transfer in reception process is complete */
-  BSP_LED_On(LED3);
-  wTransferState = TRANSFER_COMPLETE;
+    if(hspi->Instance == SPI1) {
+        // DEBUG: Check status before cache invalidation
+        volatile uint32_t dma_error = handle_GPDMA1_Channel7.ErrorCode;
+        volatile uint32_t dma_state = handle_GPDMA1_Channel7.State;
+        volatile uint32_t spi_sr = SPI1->SR;
+
+        // Invalidate D-Cache so CPU sees fresh DMA data
+        SCB_InvalidateDCache_by_Addr((uint32_t *)aRxBuffer1, BUFFER_ALIGNED_SIZE);
+
+        // DEBUG: Check first few samples after cache invalidation
+        volatile uint16_t sample0 = ((uint16_t*)aRxBuffer1)[0];
+        volatile uint16_t sample1 = ((uint16_t*)aRxBuffer1)[1];
+        volatile uint16_t sample2 = ((uint16_t*)aRxBuffer1)[2];
+
+        transfer_state[0] = TRANSFER_COMPLETE;
+        BSP_LED_On(LED1);
+    }
+    if(hspi->Instance == SPI2) {
+        // Invalidate D-Cache so CPU sees fresh DMA data
+        SCB_InvalidateDCache_by_Addr((uint32_t *)aRxBuffer2, BUFFER_ALIGNED_SIZE);
+        transfer_state[1] = TRANSFER_COMPLETE;
+        BSP_LED_On(LED2);
+    }
+    if(hspi->Instance == SPI3) {
+        // Invalidate D-Cache so CPU sees fresh DMA data
+        SCB_InvalidateDCache_by_Addr((uint32_t *)aRxBuffer3, BUFFER_ALIGNED_SIZE);
+        transfer_state[2] = TRANSFER_COMPLETE;
+        BSP_LED_On(LED3);
+    }
+    if(hspi->Instance == SPI6) {
+        SCB_InvalidateDCache_by_Addr((uint32_t *)aRxBuffer4, BUFFER_ALIGNED_SIZE);
+        transfer_state[3] = TRANSFER_COMPLETE;
+    }
 
 }
 
@@ -680,12 +772,23 @@ void HAL_I2S_RxCpltCallback(I2S_HandleTypeDef *hspi)
   */
 void HAL_SPI_ErrorCallback(SPI_HandleTypeDef *hspi)
 {
-  wTransferState = TRANSFER_ERROR;
+    for(int i = 0; i < 4; i++)
+        transfer_state[i] = TRANSFER_ERROR;
 }
 
 void HAL_I2S_ErrorCallback(I2S_HandleTypeDef *hspi)
 {
-  wTransferState = TRANSFER_ERROR;
+	  BSP_LED_Off(LED1);
+	  BSP_LED_Off(LED3);
+	  /* Turn LED3 on */
+	  while(1)
+	  {
+
+	    HAL_Delay(1000);
+	    BSP_LED_Toggle(LED3);
+	  }
+    for(int i = 0; i < 4; i++)
+        transfer_state[i] = TRANSFER_ERROR;
 }
 
 /**
@@ -724,9 +827,11 @@ void Error_Handler(void)
   BSP_LED_Off(LED1);
   BSP_LED_Off(LED3);
   /* Turn LED3 on */
-  BSP_LED_On(LED2);
   while(1)
   {
+
+    HAL_Delay(1000);
+    BSP_LED_Toggle(LED2);
   }
   /* USER CODE END Error_Handler_Debug */
 }
