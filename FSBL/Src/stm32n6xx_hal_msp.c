@@ -27,6 +27,9 @@ extern DMA_HandleTypeDef handle_GPDMA1_Channel9;
 extern DMA_HandleTypeDef handle_GPDMA1_Channel10;
 extern DMA_HandleTypeDef handle_GPDMA1_Channel11;
 
+extern DMA_NodeTypeDef Node_GPDMA1_Channel7;
+extern DMA_QListTypeDef Queue_GPDMA1_Channel7;
+
 
 /* USER CODE END Includes */
 /* Private typedef -----------------------------------------------------------*/
@@ -113,47 +116,119 @@ void HAL_I2S_MspInit(I2S_HandleTypeDef* hi2s)
     __HAL_RCC_SPI1_CLK_ENABLE();
 
     __HAL_RCC_GPIOC_CLK_ENABLE();
+    __HAL_RCC_GPIOB_CLK_ENABLE();
+    /**I2S1 GPIO Configuration
+    PC5     ------> I2S2_WS
+    PB8     ------> I2S2_SDI
+    PC0     ------> I2S2_CK
+    */
+    GPIO_InitStruct.Pin = GPIO_PIN_0|GPIO_PIN_5;
+    GPIO_InitStruct.Mode = GPIO_MODE_AF_PP;
+    GPIO_InitStruct.Pull = GPIO_PULLUP;
+    GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_HIGH;
+    GPIO_InitStruct.Alternate = GPIO_AF5_SPI1;
+    HAL_GPIO_Init(GPIOC, &GPIO_InitStruct);
+
+    GPIO_InitStruct.Pin = GPIO_PIN_8;
+    GPIO_InitStruct.Mode = GPIO_MODE_AF_PP;
+    GPIO_InitStruct.Pull = GPIO_PULLUP;
+    GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_HIGH;
+    GPIO_InitStruct.Alternate = GPIO_AF5_SPI1;
+    HAL_GPIO_Init(GPIOB, &GPIO_InitStruct);
+
+
+
+
+
+//    __HAL_RCC_GPIOC_CLK_ENABLE();
     /**I2S1 GPIO Configuration
     PC5     ------> I2S1_WS
     PC0     ------> I2S1_CK
     PC3     ------> I2S1_SDO
     */
+    /*
     GPIO_InitStruct.Pin = GPIO_PIN_5|GPIO_PIN_0|GPIO_PIN_3;
     GPIO_InitStruct.Mode = GPIO_MODE_AF_PP;
     GPIO_InitStruct.Pull = GPIO_NOPULL;
-    GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_LOW;
+    GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_HIGH;
     GPIO_InitStruct.Alternate = GPIO_AF5_SPI1;
     HAL_GPIO_Init(GPIOC, &GPIO_InitStruct);
+    */
 
 
     /* USER CODE BEGIN SPI1_MspInit 1 */
     /* I2S1 DMA Init */
     /* GPDMA1_REQUEST_SPI5_RX Init */
-    handle_GPDMA1_Channel7.Instance = GPDMA1_Channel7;
-    handle_GPDMA1_Channel7.Init.Request = GPDMA1_REQUEST_SPI1_RX;
-    handle_GPDMA1_Channel7.Init.BlkHWRequest = DMA_BREQ_SINGLE_BURST;
-    handle_GPDMA1_Channel7.Init.Direction = DMA_PERIPH_TO_MEMORY;
-    handle_GPDMA1_Channel7.Init.SrcInc = DMA_SINC_FIXED;
-    handle_GPDMA1_Channel7.Init.DestInc = DMA_DINC_INCREMENTED;
-    handle_GPDMA1_Channel7.Init.SrcDataWidth = DMA_SRC_DATAWIDTH_HALFWORD;
-    handle_GPDMA1_Channel7.Init.DestDataWidth = DMA_DEST_DATAWIDTH_HALFWORD;
-    handle_GPDMA1_Channel7.Init.Priority = DMA_LOW_PRIORITY_LOW_WEIGHT;
-    handle_GPDMA1_Channel7.Init.SrcBurstLength = 1;
-    handle_GPDMA1_Channel7.Init.DestBurstLength = 1;
-    handle_GPDMA1_Channel7.Init.TransferAllocatedPort = DMA_SRC_ALLOCATED_PORT0|DMA_DEST_ALLOCATED_PORT0;
-    handle_GPDMA1_Channel7.Init.TransferEventMode = DMA_TCEM_BLOCK_TRANSFER;
-    handle_GPDMA1_Channel7.Init.Mode = DMA_NORMAL;
-    if (HAL_DMA_Init(&handle_GPDMA1_Channel7) != HAL_OK)
+
+//    DMA_NodeTypeDef Node_GPDMA1_Channel7; (defined global above)
+//    DMA_QListTypeDef Queue_GPDMA1_Channel7;
+    HAL_DMAEx_List_ResetQ(&Queue_GPDMA1_Channel7);
+
+    DMA_NodeConfTypeDef NodeConfig = {0};
+    NodeConfig.NodeType = DMA_GPDMA_LINEAR_NODE;
+    NodeConfig.Init.Request = GPDMA1_REQUEST_SPI1_RX;
+    NodeConfig.Init.BlkHWRequest = DMA_BREQ_SINGLE_BURST;
+    NodeConfig.Init.Direction = DMA_PERIPH_TO_MEMORY;
+    NodeConfig.Init.SrcInc = DMA_SINC_FIXED;
+    NodeConfig.Init.DestInc = DMA_DINC_INCREMENTED;
+    NodeConfig.Init.SrcDataWidth = DMA_SRC_DATAWIDTH_HALFWORD;
+    NodeConfig.Init.DestDataWidth = DMA_DEST_DATAWIDTH_HALFWORD;
+    NodeConfig.Init.SrcBurstLength = 4;
+    NodeConfig.Init.DestBurstLength = 4;
+    NodeConfig.Init.TransferAllocatedPort = DMA_SRC_ALLOCATED_PORT0|DMA_DEST_ALLOCATED_PORT1;
+    NodeConfig.Init.TransferEventMode = DMA_TCEM_BLOCK_TRANSFER;
+    NodeConfig.Init.Mode = DMA_NORMAL;
+
+    NodeConfig.TriggerConfig.TriggerPolarity = DMA_TRIG_POLARITY_MASKED;
+    NodeConfig.DataHandlingConfig.DataExchange = DMA_EXCHANGE_NONE;
+    NodeConfig.DataHandlingConfig.DataAlignment = DMA_DATA_UNPACK;
+
+
+    /* Build the node */
+    if (HAL_DMAEx_List_BuildNode(&NodeConfig, &Node_GPDMA1_Channel7) != HAL_OK)
     {
-      Error_Handler();
+        Error_Handler();
     }
 
-    DataHandlingConfig.DataExchange = DMA_EXCHANGE_NONE;
-    DataHandlingConfig.DataAlignment = DMA_DATA_UNPACK;
-    if (HAL_DMAEx_ConfigDataHandling(&handle_GPDMA1_Channel7, &DataHandlingConfig) != HAL_OK)
+    /* Insert node to Queue (as circular - will loop back to itself) */
+    if (HAL_DMAEx_List_InsertNode_Tail(&Queue_GPDMA1_Channel7, &Node_GPDMA1_Channel7) != HAL_OK)
     {
-      Error_Handler();
+        Error_Handler();
     }
+
+    /* Set circular mode on the Queue */
+    if (HAL_DMAEx_List_SetCircularMode(&Queue_GPDMA1_Channel7) != HAL_OK)
+    {
+        Error_Handler();
+    }
+
+        /* Initialize DMA handle */
+    handle_GPDMA1_Channel7.Instance = GPDMA1_Channel7;
+    handle_GPDMA1_Channel7.InitLinkedList.Priority = DMA_LOW_PRIORITY_LOW_WEIGHT;  // ← FIX PRIORITY!
+    handle_GPDMA1_Channel7.InitLinkedList.LinkStepMode = DMA_LSM_FULL_EXECUTION;
+    handle_GPDMA1_Channel7.InitLinkedList.LinkAllocatedPort = DMA_LINK_ALLOCATED_PORT1;
+    handle_GPDMA1_Channel7.InitLinkedList.TransferEventMode = DMA_TCEM_BLOCK_TRANSFER;
+    handle_GPDMA1_Channel7.InitLinkedList.LinkedListMode = DMA_LINKEDLIST_CIRCULAR;  // ← CIRCULAR!
+
+    if (HAL_DMAEx_List_Init(&handle_GPDMA1_Channel7) != HAL_OK)
+    {
+        Error_Handler();
+    }
+
+    /* Link Queue to DMA handle */
+    if (HAL_DMAEx_List_LinkQ(&handle_GPDMA1_Channel7, &Queue_GPDMA1_Channel7) != HAL_OK)
+    {
+        Error_Handler();
+    }
+
+
+    volatile uint32_t cllr_after_linkq = GPDMA1_Channel7->CLLR;
+    volatile uint32_t clbar_after_linkq = GPDMA1_Channel7->CLBAR;
+    volatile uint32_t cbr1_after_linkq = GPDMA1_Channel7->CBR1;
+
+
+    volatile uint32_t is_circular = (Queue_GPDMA1_Channel7.FirstCircularNode != NULL);
+    volatile uint32_t linked_mode = handle_GPDMA1_Channel7.InitLinkedList.LinkedListMode;
 
     __HAL_LINKDMA(hi2s, hdmarx, handle_GPDMA1_Channel7);
 

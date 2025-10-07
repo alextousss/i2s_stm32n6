@@ -38,10 +38,10 @@ enum {
 
 /* Buffer used for reception */
 #define BUFFER_ALIGNED_SIZE (((BUFFERSIZE+31)/32)*32)
-ALIGN_32BYTES(uint8_t aRxBuffer1[BUFFER_ALIGNED_SIZE]) __NON_CACHEABLE;
-ALIGN_32BYTES(uint8_t aRxBuffer2[BUFFER_ALIGNED_SIZE]) __NON_CACHEABLE;
-ALIGN_32BYTES(uint8_t aRxBuffer3[BUFFER_ALIGNED_SIZE]) __NON_CACHEABLE;
-ALIGN_32BYTES(uint8_t aRxBuffer4[BUFFER_ALIGNED_SIZE]) __NON_CACHEABLE;
+ALIGN_32BYTES(uint16_t aRxBuffer1[BUFFER_ALIGNED_SIZE]) __NON_CACHEABLE;
+ALIGN_32BYTES(uint16_t aRxBuffer2[BUFFER_ALIGNED_SIZE]) __NON_CACHEABLE;
+ALIGN_32BYTES(uint16_t aRxBuffer3[BUFFER_ALIGNED_SIZE]) __NON_CACHEABLE;
+ALIGN_32BYTES(uint16_t aRxBuffer4[BUFFER_ALIGNED_SIZE]) __NON_CACHEABLE;
 
 /* transfer state */
 __IO uint32_t transfer_state[4] = {TRANSFER_WAIT, TRANSFER_WAIT, TRANSFER_WAIT, TRANSFER_WAIT};
@@ -65,6 +65,10 @@ DMA_HandleTypeDef handle_GPDMA1_Channel10;
 
 SPI_HandleTypeDef hspi5;
 DMA_HandleTypeDef handle_GPDMA1_Channel11;
+
+
+DMA_NodeTypeDef Node_GPDMA1_Channel7;
+DMA_QListTypeDef Queue_GPDMA1_Channel7;
 
 /* USER CODE BEGIN PV */
 
@@ -166,6 +170,25 @@ int main(void)
      "aTxBuffer" buffer & receive data through "aRxBuffer" */
 
   // Clear any pending flags
+  //
+  //
+  // Add this to your code RIGHT BEFORE starting DMA:
+    volatile uint32_t spi_cfg = SPI1->CFG1;
+    volatile uint32_t spi_cfg2 = SPI1->CFG2;
+    volatile uint32_t spi_i2scfgr = SPI1->I2SCFGR;
+    volatile uint32_t spi_cr1 = SPI1->CR1;
+
+
+    volatile uint32_t queue_state = Queue_GPDMA1_Channel7.State;
+    volatile uint32_t queue_error = Queue_GPDMA1_Channel7.ErrorCode;
+    volatile uint32_t queue_nodenum = Queue_GPDMA1_Channel7.NodeNumber;
+    volatile uint32_t node_info = Node_GPDMA1_Channel7.NodeInfo;
+
+    // Check linked list register setup
+    volatile uint32_t cllr_before = GPDMA1_Channel7->CLLR;
+    volatile uint32_t clbar_before = GPDMA1_Channel7->CLBAR;
+
+
   __HAL_I2S_CLEAR_OVRFLAG(&hi2s1);
   __HAL_I2S_CLEAR_OVRFLAG(&hi2s2);
   __HAL_I2S_CLEAR_OVRFLAG(&hi2s3);
@@ -243,14 +266,15 @@ int main(void)
       BSP_LED_Off(LED3);
 
       // Small delay before restarting
-      HAL_Delay(1);
+//      HAL_Delay(1);
 
       // Clear any overrun flags before restarting
-      __HAL_I2S_CLEAR_OVRFLAG(&hi2s1);
+/*      __HAL_I2S_CLEAR_OVRFLAG(&hi2s1);
       __HAL_I2S_CLEAR_OVRFLAG(&hi2s2);
-      __HAL_I2S_CLEAR_OVRFLAG(&hi2s3);
+  48    __HAL_I2S_CLEAR_OVRFLAG(&hi2s3);
+  */
 
-      // Restart DMA transfers - slaves first, then master
+
       if(HAL_I2S_Receive_DMA(&hi2s2, (uint16_t *)aRxBuffer2, BUFFERSIZE) != HAL_OK) {
         Error_Handler();
       }
@@ -259,10 +283,10 @@ int main(void)
         Error_Handler();
       }
 
-      // Start master last
-      if(HAL_I2S_Receive_DMA(&hi2s1, (uint16_t *)aRxBuffer1, BUFFERSIZE) != HAL_OK) {
-        Error_Handler();
-      }
+      // Start master last. Plus nécessaire en mode circular sur h12s1
+//      if(HAL_I2S_Receive_DMA(&hi2s1, (uint16_t *)aRxBuffer1, BUFFERSIZE) != HAL_OK) {
+//        Error_Handler();
+//      }
     }
   }
   /* USER CODE END 3 */
@@ -560,6 +584,11 @@ static void MX_I2S6_Init(void)
   __HAL_RCC_RIFSC_CLK_ENABLE();
 
   /* RIF-Aware IPs Config */
+  if (HAL_DMA_ConfigChannelAttributes(&handle_GPDMA1_Channel7,DMA_CHANNEL_SEC|DMA_CHANNEL_PRIV|DMA_CHANNEL_SRC_SEC|DMA_CHANNEL_DEST_SEC)!= HAL_OK )
+  {
+    Error_Handler();
+  }
+
 
   /* set up GPDMA configuration */
   /* set GPDMA1 channel 11 used by SPI5 */
@@ -733,6 +762,8 @@ void HAL_I2S_RxCpltCallback(I2S_HandleTypeDef *hspi)
         volatile uint32_t dma_state = handle_GPDMA1_Channel7.State;
         volatile uint32_t spi_sr = SPI1->SR;
 
+        volatile uint32_t ccr = GPDMA1_Channel7->CCR;   // Should have EN bit set
+        volatile uint32_t cbr1 = GPDMA1_Channel7->CBR1; // Should show remaining count
         // Invalidate D-Cache so CPU sees fresh DMA data
         SCB_InvalidateDCache_by_Addr((uint32_t *)aRxBuffer1, BUFFER_ALIGNED_SIZE);
 
@@ -740,6 +771,16 @@ void HAL_I2S_RxCpltCallback(I2S_HandleTypeDef *hspi)
         volatile uint16_t sample0 = ((uint16_t*)aRxBuffer1)[0];
         volatile uint16_t sample1 = ((uint16_t*)aRxBuffer1)[1];
         volatile uint16_t sample2 = ((uint16_t*)aRxBuffer1)[2];
+
+        volatile uint32_t spi_rxdr = SPI1->RXDR;  // Read the receive data register directly
+                                                  //
+        volatile uint32_t csar = GPDMA1_Channel7->CSAR;  // Source address
+        volatile uint32_t cdar = GPDMA1_Channel7->CDAR;  // Destination address
+
+
+        // Verify:
+        uint32_t expected_src = (uint32_t)&(SPI1->RXDR);
+        uint32_t expected_dst = (uint32_t)aRxBuffer1;
 
         transfer_state[0] = TRANSFER_COMPLETE;
         BSP_LED_On(LED1);
@@ -781,6 +822,19 @@ void HAL_I2S_ErrorCallback(I2S_HandleTypeDef *hspi)
 	  BSP_LED_Off(LED1);
 	  BSP_LED_Off(LED3);
 	  /* Turn LED3 on */
+
+
+      volatile uint32_t i2s_error = hspi->ErrorCode;
+      volatile uint32_t dma_error = hspi->hdmarx->ErrorCode;
+      volatile uint32_t dma_state = hspi->hdmarx->State;
+
+    // Check DMA registers
+      volatile uint32_t dma_csr = GPDMA1_Channel7->CSR;   // Channel Status
+      volatile uint32_t dma_ccr = GPDMA1_Channel7->CCR;   // Channel Config
+      volatile uint32_t dma_cllr = GPDMA1_Channel7->CLLR; // Linked List
+      volatile uint32_t dma_cbr1 = GPDMA1_Channel7->CBR1; // Block size
+                                                        //
+                                                        //
 	  while(1)
 	  {
 

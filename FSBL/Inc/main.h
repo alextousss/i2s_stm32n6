@@ -71,7 +71,7 @@ void Error_Handler(void);
 
 /* USER CODE BEGIN EFP */
 // 1/30s at 150kHz sample rate = 5000 samples (10000 bytes for 16-bit samples)
-#define BUFFERSIZE                       5000
+#define BUFFERSIZE                       128
 /* USER CODE END EFP */
 
 /* Private defines -----------------------------------------------------------*/
